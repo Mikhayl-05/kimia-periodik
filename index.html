@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hafal Tabel Periodik</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #1a1d27;
+  --bg3: #242838;
+  --border: rgba(255,255,255,0.08);
+  --text: #e8eaf0;
+  --text2: #9099b0;
+  --text3: #5a6280;
+  --accent: #6c8ef5;
+  --accent2: #4a6ee0;
+  --green: #3ecf8e;
+  --red: #f56565;
+  --yellow: #f6c90e;
+  --orange: #f99a3e;
+  --purple: #b388ff;
+  --teal: #4dd0e1;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+.light {
+  --bg: #f0f2f8;
+  --bg2: #ffffff;
+  --bg3: #e4e8f4;
+  --border: rgba(0,0,0,0.08);
+  --text: #1a1d27;
+  --text2: #4a5270;
+  --text3: #9099b0;
+  --accent: #3a5fd0;
+  --accent2: #2a4fc0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+/* Layout */
+.app { max-width: 480px; margin: 0 auto; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-top: 8px; }
+.logo { font-size: 17px; font-weight: 600; color: var(--text); }
+.logo span { color: var(--accent); }
+.header-actions { display: flex; gap: 8px; }
+.icon-btn { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; cursor: pointer; color: var(--text2); font-size: 16px; transition: background 0.15s; }
+.icon-btn:hover { background: var(--bg3); color: var(--text); }
+
+/* Stats bar */
+.stats-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; text-align: center; }
+.stat-val { font-size: 20px; font-weight: 700; color: var(--text); }
+.stat-val.accent { color: var(--accent); }
+.stat-val.green { color: var(--green); }
+.stat-val.orange { color: var(--orange); }
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* Tabs */
+.tabs { display: flex; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; gap: 4px; margin-bottom: 16px; }
+.tab { flex: 1; padding: 8px; text-align: center; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text2); transition: all 0.15s; border: none; background: none; }
+.tab.active { background: var(--accent); color: white; }
+
+/* Mode & filter */
+.section-label { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+.chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+.chip:hover:not(.active) { background: var(--bg3); color: var(--text); }
+
+/* Start button */
+.start-btn { width: 100%; padding: 15px; background: var(--accent); color: white; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s; letter-spacing: 0.01em; }
+.start-btn:hover { background: var(--accent2); }
+.start-btn:active { transform: scale(0.98); }
+
+/* Quiz screen */
+.quiz-screen { display: none; }
+.quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.progress-info { font-size: 13px; color: var(--text2); }
+.score-live { font-size: 13px; font-weight: 700; color: var(--accent); }
+.progress-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin-bottom: 16px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+
+/* Timer */
+.timer-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.timer-display { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.timer-circle { width: 32px; height: 32px; }
+.streak-badge { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--border); color: var(--text2); transition: all 0.3s; }
+.streak-badge.hot { background: rgba(249,154,62,0.15); border-color: var(--orange); color: var(--orange); }
+.streak-badge.fire { background: rgba(246,201,14,0.15); border-color: var(--yellow); color: var(--yellow); }
+
+/* Element card */
+.element-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 24px 16px 20px; text-align: center; margin-bottom: 16px; position: relative; overflow: hidden; transition: border-color 0.2s; }
+.element-card.correct-card { border-color: var(--green); }
+.element-card.wrong-card { border-color: var(--red); }
+.element-card::before { content: ''; position: absolute; inset: 0; opacity: 0.04; border-radius: 16px; }
+.cat-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 999px; margin-bottom: 10px; letter-spacing: 0.04em; }
+.element-num { font-size: 13px; color: var(--text3); margin-bottom: 4px; }
+.element-sym { font-size: 72px; font-weight: 700; line-height: 1; color: var(--text); letter-spacing: -2px; }
+.element-hint { font-size: 12px; color: var(--text3); margin-top: 8px; }
+.element-info { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: none; text-align: left; }
+.element-info.show { display: block; }
+.info-row-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 0; gap: 12px; }
+.info-key { font-size: 11px; color: var(--text3); font-weight: 500; flex-shrink: 0; }
+.info-val { font-size: 12px; color: var(--text2); text-align: right; }
+.info-val.name-id { color: var(--text); font-weight: 600; font-size: 14px; }
+.location-text { font-size: 11px; color: var(--text2); margin-top: 6px; padding: 6px 10px; background: var(--bg3); border-radius: var(--radius-sm); line-height: 1.4; }
+
+/* Options */
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.opt { padding: 12px 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; text-align: center; color: var(--text); transition: all 0.15s; line-height: 1.4; }
+.opt:hover:not(:disabled) { background: var(--bg3); border-color: var(--accent); color: var(--accent); }
+.opt.correct { background: rgba(62,207,142,0.1); border-color: var(--green); color: var(--green); }
+.opt.wrong { background: rgba(245,101,101,0.1); border-color: var(--red); color: var(--red); }
+.opt.reveal { background: rgba(62,207,142,0.08); border-color: var(--green); color: var(--green); }
+.opt:disabled { cursor: default; }
+
+/* Feedback */
+.feedback-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; min-height: 24px; }
+.feedback-text { font-size: 14px; font-weight: 600; }
+.feedback-text.ok { color: var(--green); }
+.feedback-text.err { color: var(--red); }
+.bonus-text { font-size: 12px; color: var(--yellow); font-weight: 600; }
+
+.next-btn { width: 100%; padding: 13px; background: var(--bg2); border: 1px solid var(--accent); border-radius: var(--radius); font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; transition: all 0.15s; display: none; }
+.next-btn:hover { background: var(--accent); color: white; }
+.quit-btn { width: 100%; padding: 10px; background: none; border: none; font-size: 13px; color: var(--text3); cursor: pointer; margin-top: 8px; }
+.quit-btn:hover { color: var(--text2); }
+
+/* Result screen */
+.result-screen { display: none; text-align: center; }
+.result-emoji { font-size: 56px; margin-bottom: 12px; }
+.result-title { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.result-sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+.result-score-big { font-size: 48px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+.result-score-label { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+.result-stats { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; text-align: left; }
+.result-stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.result-stat-row:last-child { border-bottom: none; }
+.result-stat-row span:first-child { color: var(--text2); }
+.result-stat-row span:last-child { font-weight: 600; color: var(--text); }
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.res-btn { padding: 12px; border-radius: var(--radius); font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); transition: all 0.15s; }
+.res-btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+.res-btn.primary:hover { background: var(--accent2); }
+.res-btn.secondary { background: var(--bg2); color: var(--text); }
+.res-btn.secondary:hover { background: var(--bg3); }
+
+/* Category colors */
+.cat-alkali { background: rgba(108,142,245,0.15); color: #6c8ef5; }
+.cat-alkaline { background: rgba(77,208,225,0.15); color: #4dd0e1; }
+.cat-transition { background: rgba(249,154,62,0.15); color: #f99a3e; }
+.cat-post { background: rgba(179,136,255,0.15); color: #b388ff; }
+.cat-metalloid { background: rgba(62,207,142,0.15); color: #3ecf8e; }
+.cat-nonmetal { background: rgba(246,201,14,0.15); color: #f6c90e; }
+.cat-halogen { background: rgba(245,101,101,0.15); color: #f56565; }
+.cat-noble { background: rgba(100,181,246,0.15); color: #64b5f6; }
+.cat-lanthanide { background: rgba(240,98,146,0.15); color: #f06292; }
+.cat-actinide { background: rgba(129,199,132,0.15); color: #81c784; }
+.cat-unknown { background: rgba(144,164,174,0.15); color: #90a4ae; }
+
+/* Streak animation */
+@keyframes streakPop { 0%{transform:scale(1)} 50%{transform:scale(1.3)} 100%{transform:scale(1)} }
+.streak-pop { animation: streakPop 0.3s ease; }
+@keyframes bonusFly { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-30px)} }
+
+/* Scrollable home */
+.home-screen { }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* Daily streak display */
+.daily-streak { background: linear-gradient(135deg, rgba(249,154,62,0.1), rgba(246,201,14,0.1)); border: 1px solid rgba(249,154,62,0.3); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+.daily-streak-left { }
+.daily-streak-title { font-size: 13px; font-weight: 600; color: var(--orange); }
+.daily-streak-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.daily-streak-num { font-size: 28px; font-weight: 800; color: var(--orange); }
+
+/* Settings modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--bg2); border-radius: 20px 20px 0 0; padding: 20px; width: 100%; max-width: 480px; margin: 0 auto; transform: translateY(100%); transition: transform 0.3s; border-top: 1px solid var(--border); }
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.modal-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.modal-row:last-child { border-bottom: none; }
+.modal-row span:first-child { color: var(--text2); }
+.modal-row span:last-child { color: var(--text); font-weight: 500; }
+.danger-btn { width: 100%; padding: 12px; background: rgba(245,101,101,0.1); border: 1px solid rgba(245,101,101,0.3); border-radius: var(--radius); color: var(--red); font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; transition: all 0.15s; }
+.danger-btn:hover { background: rgba(245,101,101,0.2); }
+.close-modal { width: 100%; padding: 12px; background: var(--bg3); border: none; border-radius: var(--radius); color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 8px; }
+
+/* Quiz type tabs */
+.quiz-type-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.quiz-type-chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+.quiz-type-chip.active { background: var(--purple); border-color: var(--purple); color: white; }
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME -->
+  <div class="home-screen" id="homeScreen">
+    <div class="header">
+      <div class="logo">Atom<span>Quiz</span> ⚛️</div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="toggleTheme()" title="Ganti tema">🌙</button>
+        <button class="icon-btn" onclick="openModal()" title="Statistik">📊</button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-val accent" id="totalPlayed">0</div>
+        <div class="stat-label">Total Soal</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val green" id="accuracy">0%</div>
+        <div class="stat-label">Akurasi</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="highScore">0</div>
+        <div class="stat-label">High Score</div>
+      </div>
+    </div>
+
+    <div class="daily-streak" id="dailyStreakBar">
+      <div class="daily-streak-left">
+        <div class="daily-streak-title">🔥 Streak Harian</div>
+        <div class="daily-streak-sub" id="dailyStreakSub">Belum main hari ini</div>
+      </div>
+      <div class="daily-streak-num" id="dailyStreakNum">0</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-label">Mode Quiz</div>
+    <div class="chip-group" id="modeChips">
+      <div class="chip active" data-mode="10">10 Soal</div>
+      <div class="chip" data-mode="20">20 Soal</div>
+      <div class="chip" data-mode="30">30 Soal</div>
+      <div class="chip" data-mode="all">Semua (118)</div>
+    </div>
+
+    <div class="section-label">Jenis Soal</div>
+    <div class="chip-group" id="quizTypeChips">
+      <div class="chip active" data-type="sym2name">Simbol → Nama</div>
+      <div class="chip" data-type="name2sym">Nama → Simbol</div>
+      <div class="chip" data-type="mixed">Acak</div>
+    </div>
+
+    <div class="section-label">Filter Kategori</div>
+    <div class="chip-group" id="filterChips">
+      <div class="chip active" data-filter="all">Semua</div>
+      <div class="chip" data-filter="alkali">Logam Alkali</div>
+      <div class="chip" data-filter="alkaline">Alkali Tanah</div>
+      <div class="chip" data-filter="transition">Logam Transisi</div>
+      <div class="chip" data-filter="post">Logam Pasca-T</div>
+      <div class="chip" data-filter="metalloid">Metaloid</div>
+      <div class="chip" data-filter="nonmetal">Nonlogam</div>
+      <div class="chip" data-filter="halogen">Halogen</div>
+      <div class="chip" data-filter="noble">Gas Mulia</div>
+      <div class="chip" data-filter="lanthanide">Lantanida</div>
+      <div class="chip" data-filter="actinide">Aktinida</div>
+    </div>
+
+    <div class="divider"></div>
+    <button class="start-btn" onclick="startQuiz()">Mulai Quiz ▶</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-screen" id="quizScreen">
+    <div class="header">
+      <div class="logo">Atom<span>Quiz</span> ⚛️</div>
+      <div class="score-live" id="scoreLive">Skor: 0</div>
+    </div>
+    <div class="quiz-top">
+      <span class="progress-info" id="progressInfo">1 / 10</span>
+      <span style="font-size:12px;color:var(--text3)" id="categoryInfo"></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="timer-row">
+      <div class="timer-display">
+        <svg class="timer-circle" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="13" fill="none" stroke="var(--bg3)" stroke-width="3"/>
+          <circle cx="16" cy="16" r="13" fill="none" stroke="var(--accent)" stroke-width="3"
+            stroke-dasharray="81.7" stroke-dashoffset="0" id="timerCircle"
+            transform="rotate(-90 16 16)" stroke-linecap="round"/>
+        </svg>
+        <span id="timerText" style="color:var(--accent)">15</span>
+      </div>
+      <div class="streak-badge" id="streakBadge">🔥 0 streak</div>
+    </div>
+
+    <div class="element-card" id="elementCard">
+      <div class="cat-badge" id="catBadge"></div>
+      <div class="element-num" id="elementNum"></div>
+      <div class="element-sym" id="elementSym"></div>
+      <div class="element-hint" id="elementHint"></div>
+      <div class="element-info" id="elementInfo">
+        <div class="info-row-item">
+          <span class="info-key">Nama ID</span>
+          <span class="info-val name-id" id="infoNameId"></span>
+        </div>
+        <div class="info-row-item">
+          <span class="info-key">Nama EN</span>
+          <span class="info-val" id="infoNameEn"></span>
+        </div>
+        <div class="info-row-item">
+          <span class="info-key">Golongan / Periode</span>
+          <span class="info-val" id="infoGolPer"></span>
+        </div>
+        <div class="location-text" id="infoLocation"></div>
+      </div>
+    </div>
+
+    <div class="options" id="optionsGrid"></div>
+    <div class="feedback-row">
+      <span class="feedback-text" id="feedbackText"></span>
+      <span class="bonus-text" id="bonusText"></span>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Lanjut →</button>
+    <button class="quit-btn" onclick="quitQuiz()">✕ Keluar</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="result-score-big" id="resultScoreBig"></div>
+    <div class="result-score-label">Total Skor</div>
+    <div class="result-stats">
+      <div class="result-stat-row"><span>Jawaban benar</span><span id="rCorrect"></span></div>
+      <div class="result-stat-row"><span>Jawaban salah</span><span id="rWrong"></span></div>
+      <div class="result-stat-row"><span>Akurasi</span><span id="rAccuracy"></span></div>
+      <div class="result-stat-row"><span>Streak terpanjang</span><span id="rStreak"></span></div>
+      <div class="result-stat-row"><span>High score</span><span id="rHighScore"></span></div>
+    </div>
+    <div class="result-actions">
+      <button class="res-btn secondary" onclick="showHome()">🏠 Menu</button>
+      <button class="res-btn primary" onclick="startQuiz()">🔄 Main Lagi</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">📊 Statistik & Pengaturan</div>
+    <div class="modal-row"><span>Total soal dijawab</span><span id="mTotalPlayed"></span></div>
+    <div class="modal-row"><span>Total benar</span><span id="mTotalCorrect"></span></div>
+    <div class="modal-row"><span>Akurasi keseluruhan</span><span id="mAccuracy"></span></div>
+    <div class="modal-row"><span>High score</span><span id="mHighScore"></span></div>
+    <div class="modal-row"><span>Streak harian</span><span id="mDailyStreak"></span></div>
+    <div class="modal-row"><span>Streak terpanjang</span><span id="mLongestStreak"></span></div>
+    <div class="modal-row"><span>Terakhir main</span><span id="mLastPlayed"></span></div>
+    <button class="danger-btn" onclick="resetData()">🗑️ Reset Semua Data</button>
+    <button class="close-modal" onclick="closeModal()">Tutup</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA 118 UNSUR =====
+const ELEMENTS = [
+  {num:1,sym:'H',id:'Hidrogen',en:'Hydrogen',cat:'nonmetal',gol:'IA',per:1,loc:'Air, atmosfer bumi, bahan bakar roket, sel bahan bakar'},
+  {num:2,sym:'He',id:'Helium',en:'Helium',cat:'noble',gol:'VIIIA',per:1,loc:'Balon udara, tabung selam, MRI medis, bintang'},
+  {num:3,sym:'Li',id:'Litium',en:'Lithium',cat:'alkali',gol:'IA',per:2,loc:'Baterai HP & laptop, obat gangguan bipolar, keramik'},
+  {num:4,sym:'Be',id:'Berilium',en:'Beryllium',cat:'alkaline',gol:'IIA',per:2,loc:'Jendela sinar-X, pegas elektronik, komponen pesawat'},
+  {num:5,sym:'B',id:'Boron',en:'Boron',cat:'metalloid',gol:'IIIA',per:2,loc:'Deterjen boraks, kaca borosilikat, pupuk tanaman'},
+  {num:6,sym:'C',id:'Karbon',en:'Carbon',cat:'nonmetal',gol:'IVA',per:2,loc:'Semua makhluk hidup, berlian, grafit pensil, bahan bakar'},
+  {num:7,sym:'N',id:'Nitrogen',en:'Nitrogen',cat:'nonmetal',gol:'VA',per:2,loc:'78% udara bumi, pupuk urea, nitrogen cair laboratorium'},
+  {num:8,sym:'O',id:'Oksigen',en:'Oxygen',cat:'nonmetal',gol:'VIA',per:2,loc:'21% udara bumi, pernapasan, tabung medis rumah sakit'},
+  {num:9,sym:'F',id:'Fluor',en:'Fluorine',cat:'halogen',gol:'VIIA',per:2,loc:'Pasta gigi (fluoride), teflon anti lengket, obat anestesi'},
+  {num:10,sym:'Ne',id:'Neon',en:'Neon',cat:'noble',gol:'VIIIA',per:2,loc:'Lampu neon papan iklan, laser, tabung vakum TV'},
+  {num:11,sym:'Na',id:'Natrium',en:'Sodium',cat:'alkali',gol:'IA',per:3,loc:'Garam dapur (NaCl), soda kue, lampu jalan kuning'},
+  {num:12,sym:'Mg',id:'Magnesium',en:'Magnesium',cat:'alkaline',gol:'IIA',per:3,loc:'Suplemen kesehatan, paduan logam ringan, kembang api putih'},
+  {num:13,sym:'Al',id:'Aluminium',en:'Aluminium',cat:'post',gol:'IIIA',per:3,loc:'Kaleng minuman, foil dapur, bodi pesawat, kusen jendela'},
+  {num:14,sym:'Si',id:'Silikon',en:'Silicon',cat:'metalloid',gol:'IVA',per:3,loc:'Chip komputer, panel surya, pasir pantai, kaca'},
+  {num:15,sym:'P',id:'Fosfor',en:'Phosphorus',cat:'nonmetal',gol:'VA',per:3,loc:'Pupuk pertanian, korek api, deterjen, DNA & RNA'},
+  {num:16,sym:'S',id:'Sulfur',en:'Sulfur',cat:'nonmetal',gol:'VIA',per:3,loc:'Gunung berapi, obat jerawat, karet vulkanisasi, pupuk'},
+  {num:17,sym:'Cl',id:'Klor',en:'Chlorine',cat:'halogen',gol:'VIIA',per:3,loc:'Kolam renang (klorin), pemutih pakaian, air minum (desinfektan)'},
+  {num:18,sym:'Ar',id:'Argon',en:'Argon',cat:'noble',gol:'VIIIA',per:3,loc:'Lampu pijar, pengelasan logam, teleskop tertentu'},
+  {num:19,sym:'K',id:'Kalium',en:'Potassium',cat:'alkali',gol:'IA',per:4,loc:'Pisang, kentang, pupuk KCl, elektroli tubuh manusia'},
+  {num:20,sym:'Ca',id:'Kalsium',en:'Calcium',cat:'alkaline',gol:'IIA',per:4,loc:'Tulang & gigi, susu, semen, kapur tulis, kerang'},
+  {num:21,sym:'Sc',id:'Skandium',en:'Scandium',cat:'transition',gol:'IIIB',per:4,loc:'Lampu stadion, paduan aluminium sepeda, pesawat'},
+  {num:22,sym:'Ti',id:'Titanium',en:'Titanium',cat:'transition',gol:'IVB',per:4,loc:'Implan tulang, rangka pesawat, cat putih titanium dioksida'},
+  {num:23,sym:'V',id:'Vanadium',en:'Vanadium',cat:'transition',gol:'VB',per:4,loc:'Baja kuat alat perkakas, baterai vanadium redoks, katalis'},
+  {num:24,sym:'Cr',id:'Kromium',en:'Chromium',cat:'transition',gol:'VIB',per:4,loc:'Baja tahan karat (stainless), bumper mobil, cat chrome'},
+  {num:25,sym:'Mn',id:'Mangan',en:'Manganese',cat:'transition',gol:'VIIB',per:4,loc:'Baterai alkalin, baja konstruksi, pupuk mikro tanaman'},
+  {num:26,sym:'Fe',id:'Besi',en:'Iron',cat:'transition',gol:'VIII',per:4,loc:'Baja konstruksi gedung, komponen mesin, darah (hemoglobin)'},
+  {num:27,sym:'Co',id:'Kobalt',en:'Cobalt',cat:'transition',gol:'VIII',per:4,loc:'Baterai lithium-ion, magnet permanen, cat biru kobalt, vitamin B12'},
+  {num:28,sym:'Ni',id:'Nikel',en:'Nickel',cat:'transition',gol:'VIII',per:4,loc:'Uang logam, pelapisan antikarat, baterai, paduan logam'},
+  {num:29,sym:'Cu',id:'Tembaga',en:'Copper',cat:'transition',gol:'IB',per:4,loc:'Kabel listrik, pipa ledeng, uang koin, kulit patung Liberty'},
+  {num:30,sym:'Zn',id:'Seng',en:'Zinc',cat:'transition',gol:'IIB',per:4,loc:'Atap rumah, lapisan baja galvanis, lotion bedak, suplemen zinc'},
+  {num:31,sym:'Ga',id:'Galium',en:'Gallium',cat:'post',gol:'IIIA',per:4,loc:'LED chip smartphone, semikonduktor, termometer gallium'},
+  {num:32,sym:'Ge',id:'Germanium',en:'Germanium',cat:'metalloid',gol:'IVA',per:4,loc:'Lensa fiber optik, detektor inframerah, transistor awal'},
+  {num:33,sym:'As',id:'Arsen',en:'Arsenic',cat:'metalloid',gol:'VA',per:4,loc:'Racun tikus, semikonduktor GaAs, pengawet kayu (lama)'},
+  {num:34,sym:'Se',id:'Selenium',en:'Selenium',cat:'nonmetal',gol:'VIA',per:4,loc:'Panel surya, kaca warna merah, sampo anti ketombe, fotokopi'},
+  {num:35,sym:'Br',id:'Brom',en:'Bromine',cat:'halogen',gol:'VIIA',per:4,loc:'Obat penenang (lama), pelambat api pada plastik, foto film'},
+  {num:36,sym:'Kr',id:'Kripton',en:'Krypton',cat:'noble',gol:'VIIIA',per:4,loc:'Lampu kilat fotografi, laser, pengisi lampu fluoresen'},
+  {num:37,sym:'Rb',id:'Rubidium',en:'Rubidium',cat:'alkali',gol:'IA',per:5,loc:'Jam atom sangat presisi, penelitian fisika kuantum, kembang api ungu'},
+  {num:38,sym:'Sr',id:'Stronsium',en:'Strontium',cat:'alkaline',gol:'IIA',per:5,loc:'Kembang api merah cerah, sinyal darurat flare merah'},
+  {num:39,sym:'Y',id:'Itrium',en:'Yttrium',cat:'transition',gol:'IIIB',per:5,loc:'LED putih, layar TV warna merah, paduan baja kuat'},
+  {num:40,sym:'Zr',id:'Zirkonium',en:'Zirconium',cat:'transition',gol:'IVB',per:5,loc:'Bahan bakar reaktor nuklir, perhiasan cubic zirconia, keramik tahan api'},
+  {num:41,sym:'Nb',id:'Niobium',en:'Niobium',cat:'transition',gol:'VB',per:5,loc:'Baja kuat ringan pada konstruksi jembatan dan pipa gas'},
+  {num:42,sym:'Mo',id:'Molibdenum',en:'Molybdenum',cat:'transition',gol:'VIB',per:5,loc:'Baja tahan suhu tinggi turbin, pelumas padat, katalis minyak'},
+  {num:43,sym:'Tc',id:'Teknesium',en:'Technetium',cat:'transition',gol:'VIIB',per:5,loc:'Pencitraan medis nuklir (skintigrafi), tidak ditemukan di alam'},
+  {num:44,sym:'Ru',id:'Rutenium',en:'Ruthenium',cat:'transition',gol:'VIII',per:5,loc:'Kontak listrik tahan aus, sel surya sensitif warna, perhiasan'},
+  {num:45,sym:'Rh',id:'Rodium',en:'Rhodium',cat:'transition',gol:'VIII',per:5,loc:'Katalis konverter knalpot mobil, pelapisan perhiasan putih'},
+  {num:46,sym:'Pd',id:'Paladium',en:'Palladium',cat:'transition',gol:'VIII',per:5,loc:'Katalis konverter gas buang, penyimpan hidrogen, perhiasan'},
+  {num:47,sym:'Ag',id:'Perak',en:'Silver',cat:'transition',gol:'IB',per:5,loc:'Perhiasan, koin, cermin, obat antibakteri, peralatan fotografi'},
+  {num:48,sym:'Cd',id:'Kadmium',en:'Cadmium',cat:'transition',gol:'IIB',per:5,loc:'Baterai Ni-Cd, lapisan antikarat, pigmen cat kuning-merah'},
+  {num:49,sym:'In',id:'Indium',en:'Indium',cat:'post',gol:'IIIA',per:5,loc:'Layar sentuh ITO smartphone & TV, solder suhu rendah, dioda'},
+  {num:50,sym:'Sn',id:'Timah',en:'Tin',cat:'post',gol:'IVA',per:5,loc:'Kaleng makanan (timah putih), solder elektronik, perunggu'},
+  {num:51,sym:'Sb',id:'Antimon',en:'Antimony',cat:'metalloid',gol:'VA',per:5,loc:'Pelambat api plastik, baterai timbal-asam, peralatan medis'},
+  {num:52,sym:'Te',id:'Telurium',en:'Tellurium',cat:'metalloid',gol:'VIA',per:5,loc:'Panel surya CdTe, paduan baja dan tembaga, disk Blu-ray'},
+  {num:53,sym:'I',id:'Iod',en:'Iodine',cat:'halogen',gol:'VIIA',per:5,loc:'Antiseptik luka, suplemen garam beryodium, kelenjar tiroid'},
+  {num:54,sym:'Xe',id:'Xenon',en:'Xenon',cat:'noble',gol:'VIIIA',per:5,loc:'Lampu proyektor bioskop, lampu kilat strobe, mesin ion roket'},
+  {num:55,sym:'Cs',id:'Sesium',en:'Caesium',cat:'alkali',gol:'IA',per:6,loc:'Jam atom paling akurat di dunia, pengeboran minyak, detektor radiasi'},
+  {num:56,sym:'Ba',id:'Barium',en:'Barium',cat:'alkaline',gol:'IIA',per:6,loc:'Kontras X-ray saluran pencernaan, kembang api hijau, kaca CRT'},
+  {num:57,sym:'La',id:'Lantanum',en:'Lanthanum',cat:'lanthanide',gol:'IIIB',per:6,loc:'Baterai hibrida NiMH, lensa kamera berkualitas tinggi, elektroda'},
+  {num:58,sym:'Ce',id:'Serium',en:'Cerium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Batu korek api, pemoles kaca, katalis konverter emisi'},
+  {num:59,sym:'Pr',id:'Praseodimium',en:'Praseodymium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Magnet neodimium kuat, kacamata tukang las, paduan logam pesawat'},
+  {num:60,sym:'Nd',id:'Neodimium',en:'Neodymium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Magnet terkuat (speaker, motor listrik EV, hard disk)'},
+  {num:61,sym:'Pm',id:'Prometium',en:'Promethium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Baterai nuklir satelit (radioaktif, sangat jarang), penelitian'},
+  {num:62,sym:'Sm',id:'Samarium',en:'Samarium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Magnet suhu tinggi, penyerap neutron reaktor nuklir'},
+  {num:63,sym:'Eu',id:'Europium',en:'Europium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Fosfor merah & biru layar TV, uang euro (cek keaslian UV)'},
+  {num:64,sym:'Gd',id:'Gadolinium',en:'Gadolinium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Kontras MRI medis, penyerap neutron reaktor nuklir'},
+  {num:65,sym:'Tb',id:'Terbium',en:'Terbium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Fosfor hijau layar, pengeras suara magnetostriktif, laser solid'},
+  {num:66,sym:'Dy',id:'Disprosium',en:'Dysprosium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Magnet motor kendaraan listrik tahan panas, penyimpan data'},
+  {num:67,sym:'Ho',id:'Holmium',en:'Holmium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Laser medis bedah tulang & urologi, magnet kuat laboratorium'},
+  {num:68,sym:'Er',id:'Erbium',en:'Erbium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Penguat sinyal fiber optik internet, laser dermatologi kulit'},
+  {num:69,sym:'Tm',id:'Tulium',en:'Thulium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Laser portabel medis, sumber sinar-X portabel, penelitian'},
+  {num:70,sym:'Yb',id:'Iterbium',en:'Ytterbium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Jam atom optik paling presisi, laser industri, baja'},
+  {num:71,sym:'Lu',id:'Lutetium',en:'Lutetium',cat:'lanthanide',gol:'IIIB',per:6,loc:'Detektor PET scan kanker, katalis minyak bumi, penelitian'},
+  {num:72,sym:'Hf',id:'Hafnium',en:'Hafnium',cat:'transition',gol:'IVB',per:6,loc:'Batang kendali reaktor nuklir, chip Intel generasi baru'},
+  {num:73,sym:'Ta',id:'Tantalum',en:'Tantalum',cat:'transition',gol:'VB',per:6,loc:'Kapasitor elektronik kecil (HP/laptop), implan tulang, perlengkapan kimia'},
+  {num:74,sym:'W',id:'Wolfram',en:'Tungsten',cat:'transition',gol:'VIB',per:6,loc:'Filamen lampu pijar, mata bor keras, peluru armor-piercing'},
+  {num:75,sym:'Re',id:'Renium',en:'Rhenium',cat:'transition',gol:'VIIB',per:6,loc:'Sudu turbin jet supersonik, katalis kilang minyak, termokopel'},
+  {num:76,sym:'Os',id:'Osmium',en:'Osmium',cat:'transition',gol:'VIII',per:6,loc:'Ujung pena fountainpen premium, instrumen bedah, mata jarum'},
+  {num:77,sym:'Ir',id:'Iridium',en:'Iridium',cat:'transition',gol:'VIII',per:6,loc:'Elektroda busi premium, standar kilogram internasional (lama), satelit'},
+  {num:78,sym:'Pt',id:'Platina',en:'Platinum',cat:'transition',gol:'VIII',per:6,loc:'Perhiasan mewah, katalis konverter mobil, elektroda medis'},
+  {num:79,sym:'Au',id:'Emas',en:'Gold',cat:'transition',gol:'IB',per:6,loc:'Perhiasan, koin, konektor elektronik premium, cadangan devisa negara'},
+  {num:80,sym:'Hg',id:'Raksa',en:'Mercury',cat:'transition',gol:'IIB',per:6,loc:'Termometer (lama), lampu fluoresen hemat energi, tambang emas'},
+  {num:81,sym:'Tl',id:'Talium',en:'Thallium',cat:'post',gol:'IIIA',per:6,loc:'Detektor sinar gamma medis, kaca inframerah, racun (sangat toksik)'},
+  {num:82,sym:'Pb',id:'Timbal',en:'Lead',cat:'post',gol:'IVA',per:6,loc:'Baterai aki mobil, pelindung radiasi sinar-X, amunisi, pipa lama'},
+  {num:83,sym:'Bi',id:'Bismut',en:'Bismuth',cat:'post',gol:'VA',per:6,loc:'Obat diare Pepto-Bismol, paduan logam titik leleh rendah, kosmetik'},
+  {num:84,sym:'Po',id:'Polonium',en:'Polonium',cat:'metalloid',gol:'VIA',per:6,loc:'Eliminator listrik statis pada mesin cetak (radioaktif)'},
+  {num:85,sym:'At',id:'Astatin',en:'Astatine',cat:'halogen',gol:'VIIA',per:6,loc:'Terapi kanker tiroid target (sangat jarang, radioaktif), penelitian'},
+  {num:86,sym:'Rn',id:'Radon',en:'Radon',cat:'noble',gol:'VIIIA',per:6,loc:'Gas radioaktif dari tanah (berbahaya di rumah), terapi kanker lama'},
+  {num:87,sym:'Fr',id:'Fransium',en:'Francium',cat:'alkali',gol:'IA',per:7,loc:'Hanya ada di laboratorium (radioaktif, sangat jarang), penelitian fisika'},
+  {num:88,sym:'Ra',id:'Radium',en:'Radium',cat:'alkaline',gol:'IIA',per:7,loc:'Cat pendar jam lama (kini dilarang), terapi kanker historis'},
+  {num:89,sym:'Ac',id:'Aktinium',en:'Actinium',cat:'actinide',gol:'IIIB',per:7,loc:'Terapi kanker (Ac-225), sumber neutron, sangat jarang di alam'},
+  {num:90,sym:'Th',id:'Torium',en:'Thorium',cat:'actinide',gol:'IIIB',per:7,loc:'Bahan bakar reaktor nuklir masa depan, mantel lampu gas (lama)'},
+  {num:91,sym:'Pa',id:'Protaktinium',en:'Protactinium',cat:'actinide',gol:'IIIB',per:7,loc:'Penelitian nuklir, sangat jarang dan radioaktif, tidak ada kegunaan komersial'},
+  {num:92,sym:'U',id:'Uranium',en:'Uranium',cat:'actinide',gol:'IIIB',per:7,loc:'Bahan bakar reaktor nuklir, senjata nuklir, pewarna kaca (lama)'},
+  {num:93,sym:'Np',id:'Neptunium',en:'Neptunium',cat:'actinide',gol:'IIIB',per:7,loc:'Detektor neutron, produk samping reaktor nuklir, penelitian'},
+  {num:94,sym:'Pu',id:'Plutonium',en:'Plutonium',cat:'actinide',gol:'IIIB',per:7,loc:'Bahan bakar reaktor nuklir dan senjata, generator RTG wahana antariksa'},
+  {num:95,sym:'Am',id:'Amerisium',en:'Americium',cat:'actinide',gol:'IIIB',per:7,loc:'Detektor asap (Am-241) di rumah tangga, penelitian nuklir'},
+  {num:96,sym:'Cm',id:'Kurium',en:'Curium',cat:'actinide',gol:'IIIB',per:7,loc:'Sumber energi pacemaker jantung, detektor sinar-X portabel'},
+  {num:97,sym:'Bk',id:'Berkelium',en:'Berkelium',cat:'actinide',gol:'IIIB',per:7,loc:'Hanya dibuat di akselerator partikel untuk penelitian ilmiah'},
+  {num:98,sym:'Cf',id:'Kalifornium',en:'Californium',cat:'actinide',gol:'IIIB',per:7,loc:'Detektor emas dan perak di pertambangan, penyebaran neutron medis'},
+  {num:99,sym:'Es',id:'Einsteinium',en:'Einsteinium',cat:'actinide',gol:'IIIB',per:7,loc:'Hanya ada dalam jumlah mikrogram di laboratorium nasional'},
+  {num:100,sym:'Fm',id:'Fermium',en:'Fermium',cat:'actinide',gol:'IIIB',per:7,loc:'Ditemukan dari uji coba bom nuklir 1952, hanya untuk penelitian'},
+  {num:101,sym:'Md',id:'Mendelevium',en:'Mendelevium',cat:'actinide',gol:'IIIB',per:7,loc:'Dibuat di akselerator atom, hanya tersedia dalam jumlah atom'},
+  {num:102,sym:'No',id:'Nobelium',en:'Nobelium',cat:'actinide',gol:'IIIB',per:7,loc:'Dibuat dari reaksi nuklir, hanya ada beberapa atom, umur sangat pendek'},
+  {num:103,sym:'Lr',id:'Lawrensium',en:'Lawrencium',cat:'actinide',gol:'IIIB',per:7,loc:'Dibuat di akselerator partikel Lawrence Berkeley Lab, sangat radioaktif'},
+  {num:104,sym:'Rf',id:'Ruterfordium',en:'Rutherfordium',cat:'transition',gol:'IVB',per:7,loc:'Hanya dibuat secara sintetis, tidak ada kegunaan, penelitian fisika'},
+  {num:105,sym:'Db',id:'Dubnium',en:'Dubnium',cat:'transition',gol:'VB',per:7,loc:'Dibuat di akselerator partikel Dubna Rusia, hanya penelitian nuklir'},
+  {num:106,sym:'Sg',id:'Siborgium',en:'Seaborgium',cat:'transition',gol:'VIB',per:7,loc:'Dibuat dari reaksi nuklir, umur sangat pendek, penelitian murni'},
+  {num:107,sym:'Bh',id:'Bohrium',en:'Bohrium',cat:'transition',gol:'VIIB',per:7,loc:'Dibuat dari reaksi fusi inti atom, hanya beberapa atom yang pernah ada'},
+  {num:108,sym:'Hs',id:'Hasium',en:'Hassium',cat:'transition',gol:'VIII',per:7,loc:'Dibuat di GSI Jerman, hanya beberapa atom, sangat tidak stabil'},
+  {num:109,sym:'Mt',id:'Meitnerium',en:'Meitnerium',cat:'unknown',gol:'VIII',per:7,loc:'Dibuat secara sintetis, menghormati Lise Meitner, hanya penelitian'},
+  {num:110,sym:'Ds',id:'Darmstadtium',en:'Darmstadtium',cat:'unknown',gol:'VIII',per:7,loc:'Dibuat di Darmstadt Jerman, beberapa atom saja, penelitian fisika inti'},
+  {num:111,sym:'Rg',id:'Rontgenium',en:'Roentgenium',cat:'unknown',gol:'IB',per:7,loc:'Dibuat dari tembakan inti atom Bi+Ni, umur hidup sangat singkat'},
+  {num:112,sym:'Cn',id:'Kopernisium',en:'Copernicium',cat:'transition',gol:'IIB',per:7,loc:'Dibuat di GSI Jerman 1996, sangat radioaktif, hanya penelitian'},
+  {num:113,sym:'Nh',id:'Nihonium',en:'Nihonium',cat:'post',gol:'IIIA',per:7,loc:'Ditemukan ilmuwan Jepang di RIKEN, nama dari "Nihon" = Jepang'},
+  {num:114,sym:'Fl',id:'Flerovium',en:'Flerovium',cat:'post',gol:'IVA',per:7,loc:'Dibuat di Dubna Rusia, menghormati Georgy Flyorov, umur sangat pendek'},
+  {num:115,sym:'Mc',id:'Moscovium',en:'Moscovium',cat:'post',gol:'VA',per:7,loc:'Dibuat di Dubna dekat Moskow Rusia, pertama kali 2003'},
+  {num:116,sym:'Lv',id:'Livermorium',en:'Livermorium',cat:'post',gol:'VIA',per:7,loc:'Dibuat bersama Livermore Lab AS dan Dubna Rusia, penelitian murni'},
+  {num:117,sym:'Ts',id:'Tennesin',en:'Tennessine',cat:'halogen',gol:'VIIA',per:7,loc:'Dibuat 2010 di Oak Ridge Tennessee AS, beberapa atom saja'},
+  {num:118,sym:'Og',id:'Oganesson',en:'Oganesson',cat:'noble',gol:'VIIIA',per:7,loc:'Unsur terberat dibuat manusia, ditemukan 2002, menghormati Yuri Oganessian'},
+];
+
+const CAT_LABEL = {
+  alkali:'Logam Alkali', alkaline:'Alkali Tanah', transition:'Logam Transisi',
+  post:'Logam Pasca-T', metalloid:'Metaloid', nonmetal:'Nonlogam',
+  halogen:'Halogen', noble:'Gas Mulia', lanthanide:'Lantanida',
+  actinide:'Aktinida', unknown:'Tidak Diketahui'
+};
+
+// ===== STATE =====
+let mode = 10, quizType = 'sym2name', filter = 'all';
+let questions = [], qIdx = 0, score = 0, correct = 0, wrong = 0;
+let curStreak = 0, maxStreak = 0, answered = false;
+let timerInterval = null, timeLeft = 15, isDark = true;
+
+// ===== LOCALSTORAGE =====
+const LS_KEY = 'atomquiz_v2';
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch(e) { return {}; }
+}
+function saveData(d) { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch(e){} }
+function getData() {
+  const d = loadData();
+  return {
+    totalPlayed: d.totalPlayed || 0,
+    totalCorrect: d.totalCorrect || 0,
+    highScore: d.highScore || 0,
+    dailyStreak: d.dailyStreak || 0,
+    longestStreak: d.longestStreak || 0,
+    lastPlayed: d.lastPlayed || null,
+    lastDate: d.lastDate || null,
+  };
+}
+function updateData(sessionScore, sessionCorrect, sessionTotal, sessionMaxStreak) {
+  const d = getData();
+  const today = new Date().toDateString();
+  d.totalPlayed += sessionTotal;
+  d.totalCorrect += sessionCorrect;
+  if (sessionScore > d.highScore) d.highScore = sessionScore;
+  if (sessionMaxStreak > d.longestStreak) d.longestStreak = sessionMaxStreak;
+  // daily streak
+  if (d.lastDate === today) { /* same day, no change */ }
+  else if (d.lastDate === new Date(Date.now()-86400000).toDateString()) { d.dailyStreak++; }
+  else { d.dailyStreak = 1; }
+  d.lastDate = today;
+  d.lastPlayed = new Date().toLocaleString('id-ID');
+  saveData(d);
+}
+
+// ===== INIT =====
+function init() {
+  refreshHomeStats();
+  setupChips();
+}
+function refreshHomeStats() {
+  const d = getData();
+  const acc = d.totalPlayed > 0 ? Math.round(d.totalCorrect/d.totalPlayed*100) : 0;
+  document.getElementById('totalPlayed').textContent = d.totalPlayed;
+  document.getElementById('accuracy').textContent = acc + '%';
+  document.getElementById('highScore').textContent = d.highScore;
+  document.getElementById('dailyStreakNum').textContent = d.dailyStreak;
+  const today = new Date().toDateString();
+  document.getElementById('dailyStreakSub').textContent =
+    d.lastDate === today ? 'Sudah main hari ini ✓' : 'Belum main hari ini';
+}
+
+function setupChips() {
+  document.querySelectorAll('#modeChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#modeChips .chip').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      mode = c.dataset.mode === 'all' ? 999 : parseInt(c.dataset.mode);
+    });
+  });
+  document.querySelectorAll('#quizTypeChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#quizTypeChips .chip').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      quizType = c.dataset.type;
+    });
+  });
+  document.querySelectorAll('#filterChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#filterChips .chip').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      filter = c.dataset.filter;
+    });
+  });
+}
+
+// ===== QUIZ LOGIC =====
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-0.5); }
+
+function startQuiz() {
+  let pool = filter === 'all' ? ELEMENTS : ELEMENTS.filter(e => e.cat === filter);
+  if (pool.length < 4) { alert('Tidak cukup unsur untuk filter ini. Pilih filter lain.'); return; }
+  pool = shuffle(pool);
+  const count = Math.min(mode === 999 ? pool.length : mode, pool.length);
+  questions = pool.slice(0, count).map(el => {
+    const type = quizType === 'mixed' ? (Math.random()>0.5 ? 'sym2name' : 'name2sym') : quizType;
+    const wrongPool = ELEMENTS.filter(e => e.id !== el.id);
+    const wrongs = shuffle(wrongPool).slice(0, 3);
+    let opts, q, correctAns;
+    if (type === 'sym2name') {
+      q = el.sym;
+      correctAns = el.id + '\n' + el.en;
+      opts = shuffle([{id:el.id,en:el.en,correct:true}, ...wrongs.map(w=>({id:w.id,en:w.en,correct:false}))]);
+    } else {
+      q = el.id + ' (' + el.en + ')';
+      correctAns = el.sym;
+      opts = shuffle([{sym:el.sym,correct:true}, ...wrongs.map(w=>({sym:w.sym,correct:false}))]);
+    }
+    return { el, type, q, opts };
+  });
+  qIdx = 0; score = 0; correct = 0; wrong = 0; curStreak = 0; maxStreak = 0;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (qIdx >= questions.length) { endQuiz(); return; }
+  answered = false;
+  const {el, type, q, opts} = questions[qIdx];
+  const pct = Math.round(qIdx/questions.length*100);
+  document.getElementById('progressInfo').textContent = (qIdx+1)+' / '+questions.length;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('scoreLive').textContent = 'Skor: '+score;
+  document.getElementById('categoryInfo').textContent = CAT_LABEL[el.cat] || '';
+  // Category badge
+  const badge = document.getElementById('catBadge');
+  badge.textContent = CAT_LABEL[el.cat] || '';
+  badge.className = 'cat-badge cat-'+el.cat;
+  // Element display
+  document.getElementById('elementNum').textContent = type==='sym2name' ? 'No. Atom: '+el.num : '';
+  document.getElementById('elementSym').textContent = q;
+  document.getElementById('elementHint').textContent = type==='sym2name' ? 'Apa nama unsur ini?' : 'Apa simbol unsur ini?';
+  document.getElementById('elementCard').className = 'element-card';
+  document.getElementById('elementInfo').className = 'element-info';
+  // Options
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    if (type === 'sym2name') {
+      btn.innerHTML = '<strong>'+opt.id+'</strong><br><span style="font-size:11px;color:var(--text3)">'+opt.en+'</span>';
+    } else {
+      btn.textContent = opt.sym;
+    }
+    btn.onclick = () => answer(btn, opt.correct, el);
+    grid.appendChild(btn);
+  });
+  document.getElementById('feedbackText').textContent = '';
+  document.getElementById('bonusText').textContent = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  updateStreakBadge();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 15;
+  updateTimerUI(timeLeft);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI(timeLeft);
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) timeUp();
+    }
+  }, 1000);
+}
+function updateTimerUI(t) {
+  document.getElementById('timerText').textContent = t;
+  const pct = t/15;
+  const circ = 81.7;
+  document.getElementById('timerCircle').style.strokeDashoffset = circ*(1-pct);
+  const col = t>8 ? 'var(--accent)' : t>4 ? 'var(--orange)' : 'var(--red)';
+  document.getElementById('timerCircle').style.stroke = col;
+  document.getElementById('timerText').style.color = col;
+}
+function timeUp() {
+  answered = true;
+  curStreak = 0;
+  wrong++;
+  document.getElementById('feedbackText').textContent = '⏱ Waktu habis!';
+  document.getElementById('feedbackText').className = 'feedback-text err';
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  revealCorrect();
+  showElementInfo(questions[qIdx].el);
+  document.getElementById('nextBtn').style.display = 'block';
+  updateStreakBadge();
+}
+
+function answer(btn, isCorrect, el) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    document.getElementById('elementCard').classList.add('correct-card');
+    const bonus = timeLeft >= 10 ? 3 : timeLeft >= 5 ? 2 : 1;
+    score += bonus * 10;
+    correct++;
+    curStreak++;
+    if (curStreak > maxStreak) maxStreak = curStreak;
+    document.getElementById('feedbackText').textContent = '✓ Benar!';
+    document.getElementById('feedbackText').className = 'feedback-text ok';
+    document.getElementById('bonusText').textContent = '+' + (bonus*10) + ' poin' + (bonus>1?' ⚡':'');
+    if (curStreak >= 3) {
+      const badge = document.getElementById('streakBadge');
+      badge.classList.add('streak-pop');
+      setTimeout(()=>badge.classList.remove('streak-pop'),300);
+    }
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('elementCard').classList.add('wrong-card');
+    curStreak = 0;
+    wrong++;
+    document.getElementById('feedbackText').textContent = '✗ Salah!';
+    document.getElementById('feedbackText').className = 'feedback-text err';
+    revealCorrect();
+  }
+  showElementInfo(el);
+  updateStreakBadge();
+  document.getElementById('scoreLive').textContent = 'Skor: '+score;
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function revealCorrect() {
+  document.querySelectorAll('.opt').forEach(b => {
+    if (!b.classList.contains('wrong') && !b.classList.contains('correct')) {
+      // find the correct one
+    }
+  });
+  // mark correct answer green
+  const {el, type, opts} = questions[qIdx];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach((b,i) => {
+    if (opts[i] && opts[i].correct) b.classList.add('reveal');
+  });
+}
+
+function showElementInfo(el) {
+  document.getElementById('infoNameId').textContent = el.id;
+  document.getElementById('infoNameEn').textContent = el.en;
+  document.getElementById('infoGolPer').textContent = 'Gol. '+el.gol+' / Periode '+el.per;
+  document.getElementById('infoLocation').textContent = '📍 '+el.loc;
+  document.getElementById('elementInfo').className = 'element-info show';
+}
+
+function updateStreakBadge() {
+  const badge = document.getElementById('streakBadge');
+  badge.textContent = '🔥 '+curStreak+' streak';
+  badge.className = 'streak-badge' + (curStreak>=5?' fire':curStreak>=3?' hot':'');
+}
+
+function nextQuestion() {
+  qIdx++;
+  renderQuestion();
+}
+
+function quitQuiz() {
+  clearInterval(timerInterval);
+  if (confirm('Keluar dari quiz sekarang?')) showHome();
+}
+
+function endQuiz() {
+  clearInterval(timerInterval);
+  updateData(score, correct, questions.length, maxStreak);
+  const pct = Math.round(correct/questions.length*100);
+  const d = getData();
+  let emoji='😢', title='Jangan menyerah!', sub='Terus berlatih ya!';
+  if (pct===100){emoji='🏆';title='Sempurna!';sub='Luar biasa, semua benar!';}
+  else if(pct>=80){emoji='🎉';title='Bagus sekali!';sub='Hampir sempurna!';}
+  else if(pct>=60){emoji='👍';title='Lumayan!';sub='Terus tingkatkan ya!';}
+  else if(pct>=40){emoji='📚';title='Perlu belajar lagi';sub='Gunakan jembatan keledai!';}
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = sub;
+  document.getElementById('resultScoreBig').textContent = score;
+  document.getElementById('rCorrect').textContent = correct+' / '+questions.length;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rAccuracy').textContent = pct+'%';
+  document.getElementById('rStreak').textContent = maxStreak;
+  document.getElementById('rHighScore').textContent = d.highScore;
+  showScreen('result');
+}
+
+function showHome() { clearInterval(timerInterval); showScreen('home'); refreshHomeStats(); }
+function showScreen(s) {
+  document.getElementById('homeScreen').style.display = s==='home'?'block':'none';
+  document.getElementById('quizScreen').style.display = s==='quiz'?'block':'none';
+  document.getElementById('resultScreen').style.display = s==='result'?'block':'none';
+}
+
+// ===== THEME =====
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light', !isDark);
+  document.querySelector('.icon-btn').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ===== MODAL =====
+function openModal() {
+  const d = getData();
+  const acc = d.totalPlayed > 0 ? Math.round(d.totalCorrect/d.totalPlayed*100)+'%' : '0%';
+  document.getElementById('mTotalPlayed').textContent = d.totalPlayed;
+  document.getElementById('mTotalCorrect').textContent = d.totalCorrect;
+  document.getElementById('mAccuracy').textContent = acc;
+  document.getElementById('mHighScore').textContent = d.highScore;
+  document.getElementById('mDailyStreak').textContent = d.dailyStreak + ' hari';
+  document.getElementById('mLongestStreak').textContent = d.longestStreak + ' hari';
+  document.getElementById('mLastPlayed').textContent = d.lastPlayed || '-';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalOutside(e) { if(e.target===document.getElementById('modalOverlay')) closeModal(); }
+function resetData() {
+  if (confirm('Reset semua data? Ini tidak bisa dibatalkan.')) {
+    localStorage.removeItem(LS_KEY);
+    closeModal();
+    refreshHomeStats();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
